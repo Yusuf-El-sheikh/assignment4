@@ -5,6 +5,7 @@
 require('dotenv').config();
 const express = require('express');
 const pool = require('./db');
+const { parse } = require('dotenv');
 
 const app = express();
 
@@ -75,7 +76,7 @@ app.delete("/products/:id", async (req, res, next) => {
             return res.status(404).json({ message: "Product doesn't exist" });
         }
 
-        res.json({ message: "Product deleted successfully" });
+        res.status(200).json({ message: "Product deleted successfully" });
     }
     catch (error) {
         next(error);
@@ -229,6 +230,29 @@ app.get("/sales", async (req, res, next) => {
         next(error);
     }
 });
+
+app.get("/sales/product/:id", async (req, res, next) => {
+    try {
+        let id = parseInt(req.params.id);
+
+        if (!Number.isFinite(id) || id <= 0) {
+            return res.status(400).json({ message: "Product id must be positive" });
+        }
+
+        let { rows } = await pool.query(`SELECT * FROM sales WHERE product_id = $1;`, [id]);
+
+        if (rows.length === 0) {
+            return res.status(404).json({ message: "Product made no sales" });
+        }
+
+        res.status(200).json({ message: "Sales returned successfully", rows });
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// --TODO solve problem 5 ???
 
 app.use((error, req, res, next) => {
     console.log(error);
