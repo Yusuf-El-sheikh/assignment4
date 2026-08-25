@@ -211,10 +211,47 @@ app.post("/sales", async (req, res, next) => {
             return res.status(400).json({ message: "Invalid sale date" });
         }
 
-        let { rows } = await pool.query(`INSERT INTO sales(product_id, quantity_sold, sale_date)
-            VALUES($1, $2, $3) RETURNING id`, [product_id, quantity_sold, sale_date]);
+        const client = await pool.connect();
 
-        res.status(201).json({ message: "Sale added successfully", id: rows[0].id })
+        try {
+            await client.query('BEGIN');
+
+            const productResult = await client.query(
+                'SELECT id, stock FROM products WHERE id = $1',
+                [product_id]
+            );
+
+            if (productResult.rows.length === 0) {
+                throw new Error('Product not found');
+            }
+
+            const product = productResult.rows[0];
+            if (product.stock < quantity_sold) {
+                throw new Error('Insufficient stock');
+            }
+
+            const saleResult = await client.query(
+                'INSERT INTO sales (product_id, quantity_sold, sale_date) VALUES ($1, $2, $3) RETURNING id',
+                [product_id, quantity_sold, sale_date]
+            );
+
+            await client.query(
+                'UPDATE products SET stock = stock - $1 WHERE id = $2',
+                [quantity_sold, product_id]
+            );
+
+            await client.query('COMMIT');
+            res.status(201).json({ message: "Sale added successfully", id: saleResult.rows[0].id });
+        }
+        catch (error) {
+
+            await client.query('ROLLBACK');
+            throw error;
+        }
+        finally {
+            client.release();
+        }
+
     }
     catch (error) {
         next(error);
@@ -252,7 +289,11 @@ app.get("/sales/product/:id", async (req, res, next) => {
     }
 });
 
-// --TODO solve problem 5 ???
+// 5 - is solved in .sql file
+// 6 to 8 - is all handled within the previous endpoints
+// 9 is handeled in the .sql file
+// 10 is handled in .sql file 
+
 
 app.use((error, req, res, next) => {
     console.log(error);
