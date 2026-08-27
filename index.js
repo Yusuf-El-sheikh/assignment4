@@ -291,9 +291,14 @@ app.get("/sales/product/:id", async (req, res, next) => {
 
 // 5 - is solved in .sql file
 // 6 to 8 - is all handled within the previous endpoints
-// 9 is handeled in the .sql file
-// 10 is handled in .sql file 
-
+// 9 - is handeled in the .sql file
+// 10 - is handled in .sql file
+// 11 - is handled in the .sql file 
+// 12 - is handled in the .sql file 
+// 13 - is handled in the .sql file
+// 14 - is handled in the .sql file
+// 15 - is handled in the .sql file
+// 16 - is handled in the .sql file
 
 app.use((error, req, res, next) => {
     console.log(error);

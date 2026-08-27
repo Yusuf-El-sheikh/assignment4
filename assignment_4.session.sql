@@ -53,3 +53,22 @@ SELECT * FROM suppliers WHERE name LIKE 'F%';
 SELECT id, name FROM products
 WHERE id NOT IN (SELECT DISTINCT product_id FROM sales); 
 
+-- problem 13 sol
+
+SELECT products.name, quantity_sold, sale_date FROM sales INNER JOIN products ON sales.product_id = products.id ;
+
+-- problem 14 sol
+
+CREATE USER  store_manager WITH password '123456789';
+
+GRANT USAGE ON SCHEMA assignment_4 TO store_manager;
+
+GRANT SELECT, UPDATE, INSERT ON ALL TABLES IN SCHEMA assignment_4 TO store_manager;
+
+-- problem 15 sol
+
+REVOKE UPDATE ON ALL TABLES IN SCHEMA assignment_4 FROM store_manager;
+
+-- problem 16 sol
+
+GRANT DELETE ON TABLE assignment_4.sales TO store_manager;
